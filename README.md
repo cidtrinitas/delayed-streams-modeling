@@ -153,6 +153,47 @@ The script limits the decoding speed to simulates real-time processing of the au
 Faster processing can be triggered by setting 
 the real-time factor, e.g. `--rtf 1000` will process
 the data as fast as possible.
+
+<details>
+<summary>Windows Build Instructions</summary>
+
+Compiling the `moshi-server` on Windows is possible but requires some additional setup to ensure all dependencies can be built correctly. The following instructions outline the necessary steps.
+
+Note that the standalone `stt-rs` example can also be built on Windows by following the same prerequisite setup.
+
+**Prerequisites:**
+
+1.  **Visual Studio:** Install [Visual Studio](https://visualstudio.microsoft.com/downloads/) with the "Desktop development with C++" workload. This provides the necessary C++ compiler (MSVC) and build tools.
+2.  **NVIDIA CUDA Toolkit:** If you have an NVIDIA GPU, install the [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit-archive) to enable GPU acceleration.
+3.  **Python:** Install [Python](https://www.python.org/downloads/windows/). Ensure it is added to your system's PATH.
+4.  **vcpkg:** Install the [vcpkg](https://vcpkg.io/en/getting-started.html) C++ package manager. This is the recommended way to install the audio codec dependencies.
+
+**Installation Steps:**
+
+1.  **Install Audio Libraries:** Use `vcpkg` to install the `libogg` and `libopus` libraries. The `x64-windows-static-md` triplet is recommended for static linking.
+    ```bash
+    vcpkg install ogg:x64-windows-static-md
+    vcpkg install opus:x64-windows-static-md
+    ```
+
+2.  **Set Environment Variables:** You need to tell Rust's build system where to find the libraries you just installed. Set the following environment variables in your terminal session:
+    ```powershell
+    # The following paths depend on where you installed vcpkg.
+    # Update them to match your system.
+    $env:VCPKG_ROOT="C:\path\to\your\vcpkg"
+    $env:PATH="$env:VCPKG_ROOT\installed\x64-windows-static-md\bin;$env:PATH"
+    $env:LIB="$env:VCPKG_ROOT\installed\x64-windows-static-md\lib"
+    $env:INCLUDE="$env:VCPKG_ROOT\installed\x64-windows-static-md\include"
+    ```
+
+3.  **Install `moshi-server`:** Now you can install the server using `cargo`.
+    ```bash
+    cargo install --features cuda moshi-server
+    ```
+
+After these steps, you should be able to run the `moshi-server` and connect to it using the Python scripts as described above.
+
+</details>
 </details>
 
 <details>
